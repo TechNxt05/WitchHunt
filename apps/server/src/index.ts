@@ -19,7 +19,7 @@ async function bootstrap() {
 
   const io = new SocketIOServer(httpServer, {
     cors: {
-      origin: env.FRONTEND_URL.split(',').map((s) => s.trim()),
+      origin: env.FRONTEND_ORIGINS,
       credentials: true,
     },
     pingInterval: 20000,

@@ -8,12 +8,23 @@ import { useParams, useRouter } from 'next/navigation';
 import { useEffect, useMemo, useState } from 'react';
 import { chaosProblems } from '@witches/game-modes/chaos-rules';
 import { ChaosSummary, Problems, rememberChaos, settingsProblems } from '@/components/ChaosFields';
+import { Tour, type GuideStep } from '@/components/Guide';
 import { RoomSettingsFields } from '@/components/RoomSettingsFields';
 import { useDirectStage } from '@/components/stage/store';
 import { Modal, Notice, SignIn, VillagerFace, Waiting } from '@/components/ui';
 import { villagerFor } from '@/lib/villagers';
 import { getStoredPlayer, getStoredToken } from '@/services/api';
 import { getSocket, isSessionError, resetSocket } from '@/services/socket';
+
+const HOST_TOUR: GuideStep[] = [
+  { at: 'invite', title: 'Bring your friends in', text: 'Copy the link and send it, or read the code out loud. They open the site and choose Join with a code.' },
+  { at: 'people', title: 'Watch them arrive', text: 'Everyone who joins shows up here and in the scene. Each friend presses I am ready.' },
+  { at: 'start', title: 'Start the game', text: 'This lights up once enough people are here and all of them are ready. The line above it says what is missing.', nextLabel: 'Got it' },
+];
+const GUEST_TOUR: GuideStep[] = [
+  { at: 'people', title: 'You are in', text: 'These are the people you will play with. Trust them while you can.' },
+  { at: 'start', title: 'Say when you are ready', text: 'The host can only start once everyone has pressed this. Your secret role is dealt right after.', nextLabel: 'Got it' },
+];
 
 export default function LobbyPage() {
   const router = useRouter();
@@ -144,7 +155,7 @@ export default function LobbyPage() {
 
   return (
     <div className="over-stage flex min-h-[calc(100dvh-4rem)] flex-col justify-end gap-3 p-3 pt-[46dvh] sm:p-4 lg:flex-row lg:items-end lg:justify-between lg:pt-4">
-      <section className="panel paper w-full rounded p-6 lg:max-w-xs" aria-label="Invite">
+      <section className="panel paper w-full rounded p-6 lg:max-w-xs" aria-label="Invite" data-guide="invite">
         <h1 className="font-display text-xl leading-tight">Send your friends this code</h1>
         <p className="my-1 select-all whitespace-nowrap font-caps text-[2.6rem] leading-none">{room.code}</p>
         <button type="button" className="btn btn-ink mt-3 w-full" onClick={copyInvite}>
@@ -178,7 +189,7 @@ export default function LobbyPage() {
             room.isLocked && <span className="text-bone-dim">Locked</span>
           )}
         </div>
-        <ul className="my-3 max-h-[38dvh] divide-y divide-bone/10 overflow-y-auto">
+        <ul data-guide="people" className="my-3 max-h-[38dvh] divide-y divide-bone/10 overflow-y-auto">
           {seated.map((m) => (
             <li key={m.playerId} className="flex items-center gap-3 py-2">
               <VillagerFace avatar={m.avatar} className="h-11 w-11" />
@@ -209,7 +220,7 @@ export default function LobbyPage() {
                 ? 'Everyone is ready.'
                 : 'Everyone is ready. The host can start.'}
         </p>
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap gap-2" data-guide="start">
           {me.isSpectator ? (
             <button type="button" className="btn btn-ember flex-1" onClick={() => emit('room:join', { asSpectator: false })}>Take a seat</button>
           ) : me.isHost ? (
@@ -233,6 +244,7 @@ export default function LobbyPage() {
             Leave
           </button>
         </div>
+        {!me.isSpectator && <Tour key={me.isHost ? 'host' : 'guest'} name={me.isHost ? 'host' : 'guest'} steps={me.isHost ? HOST_TOUR : GUEST_TOUR} className="mt-2 block" />}
       </section>
 
       <Modal open={draft !== null} onClose={() => setDraft(null)} label="Room settings" className="w-[min(94vw,46rem)]">

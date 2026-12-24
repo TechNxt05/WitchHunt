@@ -43,7 +43,7 @@ export function RoomSettingsFields({ value, onChange }: { value: RoomSettings; o
   const mode = MODES.find((m) => m.id === value.modeId)!;
   return (
     <div className="space-y-7">
-      <fieldset>
+      <fieldset data-guide="mode">
         <legend className="label">Mode</legend>
         <div role="radiogroup" aria-label="Mode" className="grid gap-2 sm:grid-cols-3">
           {MODES.map((m) => (
@@ -67,7 +67,7 @@ export function RoomSettingsFields({ value, onChange }: { value: RoomSettings; o
         </div>
         <p className="hint mt-2">Anyone can switch their own view during the game.</p>
       </fieldset>
-      <fieldset>
+      <fieldset data-guide="talk">
         <legend className="label">How you talk</legend>
         <div role="radiogroup" aria-label="How you talk" className="grid gap-2 sm:grid-cols-3">
           {TALK.map(([id, name, hint]) => (

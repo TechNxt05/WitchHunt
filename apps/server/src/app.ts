@@ -60,7 +60,7 @@ export function createApp(store: DataStore): AppContext {
   app.use(helmet());
   app.use(
     cors({
-      origin: env.FRONTEND_URL.split(',').map((s) => s.trim()),
+      origin: env.FRONTEND_ORIGINS,
       credentials: true,
     })
   );

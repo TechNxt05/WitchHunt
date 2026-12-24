@@ -12,7 +12,7 @@ export default function PlayPage() {
   const ready = GAME_MODE_CATALOG.filter((m) => m.playable);
   return (
     <Page wide>
-      <PageTitle lead={<>New to this? Start with The Village. If a friend sent you a code, <Link href="/join" className="link text-bone">join their room</Link>.</>}>
+      <PageTitle lead={<>New to this? Play a <Link href="/demo" className="link text-bone">two-minute practice round</Link>, then start with The Village. If a friend sent you a code, <Link href="/join" className="link text-bone">join their room</Link>.</>}>
         Choose your village
       </PageTitle>
       <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">

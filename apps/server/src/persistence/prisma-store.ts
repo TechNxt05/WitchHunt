@@ -18,7 +18,10 @@ export class PrismaStore implements DataStore {
   private errors: Array<{ id: string; message: string; timestamp: string }> = [];
   private startedAt = Date.now();
 
-  constructor(prisma = new PrismaClient()) {
+  constructor(
+    // The defaults (2 s to connect, 5 s to finish) are too short for a database that is waking up or far away.
+    prisma = new PrismaClient({ transactionOptions: { maxWait: 10_000, timeout: 20_000 } })
+  ) {
     this.prisma = prisma;
   }
 
@@ -492,33 +495,30 @@ export class PrismaStore implements DataStore {
         },
       });
 
-      for (const p of Object.values(state.players)) {
-        const won = p.faction === state.result!.winner;
-        const stats = await tx.playerStatistics.findUnique({
-          where: { userId: p.playerId },
+      // One statement per side, never one per player: this transaction has a
+      // time limit, and a big game over a slow connection would run past it.
+      const players = Object.values(state.players);
+      const idsOf = (faction: Faction) => players.filter((p) => p.faction === faction).map((p) => p.playerId);
+      if (countsTowardsRecord(state)) {
+        const one = { increment: 1 };
+        const villageWon = state.result!.winner === 'VILLAGE';
+        await tx.playerStatistics.updateMany({
+          where: { userId: { in: idsOf('VILLAGE') } },
+          data: { matchesPlayed: one, villageGames: one, ...(villageWon ? { wins: one, villageWins: one } : { losses: one }) },
         });
-        if (stats) {
-          const modeCounts = (stats.modeCounts ?? {}) as Record<string, number>;
-          modeCounts[state.modeId] = (modeCounts[state.modeId] ?? 0) + 1;
-          await tx.playerStatistics.update({
-            where: { userId: p.playerId },
-            data: {
-              ...(countsTowardsRecord(state)
-                ? {
-                    matchesPlayed: { increment: 1 },
-                    wins: { increment: won ? 1 : 0 },
-                    losses: { increment: won ? 0 : 1 },
-                    villageGames: { increment: p.faction === 'VILLAGE' ? 1 : 0 },
-                    villageWins: { increment: p.faction === 'VILLAGE' && won ? 1 : 0 },
-                    witchGames: { increment: p.faction === 'WITCH' ? 1 : 0 },
-                    witchWins: { increment: p.faction === 'WITCH' && won ? 1 : 0 },
-                  }
-                : {}),
-              modeCounts: modeCounts as Prisma.InputJsonValue,
-            },
-          });
-        }
+        await tx.playerStatistics.updateMany({
+          where: { userId: { in: idsOf('WITCH') } },
+          data: { matchesPlayed: one, witchGames: one, ...(villageWon ? { losses: one } : { wins: one, witchWins: one }) },
+        });
       }
+      await tx.$executeRaw`
+        UPDATE "player_statistics"
+        SET "modeCounts" = jsonb_set(
+          CASE WHEN jsonb_typeof("modeCounts") = 'object' THEN "modeCounts" ELSE '{}'::jsonb END,
+          ARRAY[${state.modeId}]::text[],
+          to_jsonb(COALESCE(("modeCounts" ->> ${state.modeId}::text)::int, 0) + 1)
+        )
+        WHERE "userId" IN (${Prisma.join(players.map((p) => p.playerId))})`;
 
       await tx.room.updateMany({
         where: { code: state.roomCode },

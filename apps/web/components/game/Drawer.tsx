@@ -25,6 +25,7 @@ export function Drawer({
   onTab,
   onClose,
   send,
+  practice = false,
 }: {
   game: GameView;
   chat: ChatMessageView[];
@@ -32,9 +33,11 @@ export function Drawer({
   onTab: (t: DrawerTab) => void;
   onClose: () => void;
   send: (event: string, payload: Record<string, unknown>) => void;
+  practice?: boolean;
 }) {
   return (
     <aside
+      data-guide="drawer"
       aria-label="Match journal"
       className="panel slab fixed inset-x-0 bottom-0 z-30 flex h-[72dvh] flex-col rounded-t sm:inset-x-auto sm:bottom-4 sm:right-4 sm:top-20 sm:h-auto sm:w-[23rem] sm:rounded"
     >
@@ -64,7 +67,7 @@ export function Drawer({
         {tab === 'votes' && <Votes game={game} />}
         {tab === 'chat' && <Chat game={game} chat={chat} send={send} />}
         {tab === 'notes' && <Notes gameId={game.gameId} />}
-        {tab === 'people' && <People game={game} />}
+        {tab === 'people' && <People game={game} canReport={!practice} />}
       </div>
     </aside>
   );
@@ -222,7 +225,7 @@ function Notes({ gameId }: { gameId: string }) {
   );
 }
 
-function People({ game }: { game: GameView }) {
+function People({ game, canReport }: { game: GameView; canReport: boolean }) {
   const [about, setAbout] = useState<string | null>(null);
   const [reason, setReason] = useState('');
   const [note, setNote] = useState<string | null>(null);
@@ -254,7 +257,7 @@ function People({ game }: { game: GameView }) {
                   {!p.isConnected && ', away'}
                 </div>
               </div>
-              {game.self && p.playerId !== game.self.playerId && (
+              {canReport && game.self && p.playerId !== game.self.playerId && (
                 <button type="button" className="btn btn-quiet" onClick={() => setAbout(about === p.playerId ? null : p.playerId)}>
                   <Flag className="h-4 w-4" aria-hidden /> Report
                 </button>

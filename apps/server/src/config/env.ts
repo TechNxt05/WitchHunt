@@ -18,11 +18,19 @@ function getJwtSecret(): string {
   return crypto.createHash('sha256').update('witches-dev-secret-local').digest('hex');
 }
 
+/**
+ * Browsers send the site's address without a slash at the end, so a copied
+ * "https://site.app/" would otherwise lock the whole site out.
+ */
+export function parseOrigins(list: string): string[] {
+  return list.split(',').map((s) => s.trim().replace(/\/+$/, '')).filter(Boolean);
+}
+
 export const env = {
   NODE_ENV: process.env.NODE_ENV ?? 'development',
   IS_PROD: isProd,
   PORT: Number(process.env.PORT ?? 4000),
-  FRONTEND_URL: process.env.FRONTEND_URL ?? 'http://localhost:3000',
+  FRONTEND_ORIGINS: parseOrigins(process.env.FRONTEND_URL ?? 'http://localhost:3000'),
   DATABASE_URL: process.env.DATABASE_URL ?? '',
   JWT_SECRET: getJwtSecret(),
   ADMIN_API_KEY: process.env.ADMIN_API_KEY ?? (isProd ? '' : 'dev-admin-key'),

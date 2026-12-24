@@ -82,7 +82,7 @@ export function ActionBar({
   const tied = game.revoteCandidates?.map(nameOf);
 
   return (
-    <section aria-label="Your turn" className="panel slab w-full rounded-t p-3 sm:rounded sm:p-4">
+    <section aria-label="Your turn" data-guide="turn" className="panel slab w-full rounded-t p-3 sm:rounded sm:p-4">
       {(action || voting) && (
         <>
           {self!.availableActions.length > 1 && (
@@ -130,6 +130,7 @@ export function ActionBar({
             <li key={p.playerId} className="shrink-0">
               <button
                 type="button"
+                data-seat={p.playerId}
                 disabled={!can}
                 aria-pressed={can ? selectedId === p.playerId : undefined}
                 onClick={() => onSelect(p.playerId)}
@@ -148,6 +149,7 @@ export function ActionBar({
         <div className="mt-2 flex flex-wrap items-center gap-2">
           <button
             type="button"
+            data-guide="confirm"
             className={`btn ${voting || ['WITCH_KILL', 'HUNTER_RETALIATE', 'ASSASSIN_STRIKE'].includes(action?.actionType ?? '') ? 'btn-blood' : 'btn-ember'} max-sm:flex-1`}
             disabled={!selectedId || selectedId === already}
             onClick={() => (action ? onAct(action.actionType, selectedId) : onVote(selectedId))}

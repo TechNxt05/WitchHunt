@@ -13,12 +13,12 @@ const CAUSE: Record<DeathCause, string> = {
   POWDER_BLAST: 'caught in the powder blast',
 };
 
-export function Results({ game }: { game: GameView }) {
+export function Results({ game, practice = false }: { game: GameView; practice?: boolean }) {
   const result = game.result!;
   const witches = result.winner === 'WITCH';
   const won = game.self ? game.self.faction === result.winner : null;
   return (
-    <section aria-label="Result" className="panel paper mx-auto max-h-[calc(100dvh-7rem)] w-full max-w-3xl overflow-y-auto rounded p-6 sm:p-9">
+    <section aria-label="Result" data-guide="result" className="panel paper mx-auto max-h-[calc(100dvh-7rem)] w-full max-w-3xl overflow-y-auto rounded p-6 sm:p-9">
       <h1 className="text-center font-display text-4xl leading-none sm:text-6xl">
         {witches ? 'The coven takes the village' : 'The village survives'}
       </h1>
@@ -46,9 +46,11 @@ export function Results({ game }: { game: GameView }) {
         })}
       </ul>
       <div className="mt-7 flex flex-wrap justify-center gap-3">
-        <Link href={`/lobby/${game.roomCode}`} className="btn btn-ink">
-          Back to the lobby
-        </Link>
+        {practice ? (
+          <Link href="/create-room" className="btn btn-ink">Open a real room</Link>
+        ) : (
+          <Link href={`/lobby/${game.roomCode}`} className="btn btn-ink">Back to the lobby</Link>
+        )}
         <Link href="/play" className="btn text-ink underline underline-offset-4">
           Leave the village
         </Link>

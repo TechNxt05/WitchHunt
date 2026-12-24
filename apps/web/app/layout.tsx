@@ -7,6 +7,7 @@ import '@fontsource/alegreya-sans/latin-700.css';
 import '@/styles/globals.css';
 import type { Metadata, Viewport } from 'next';
 import { Navbar } from '@/components/Navbar';
+import { ServerBanner } from '@/components/ServerBanner';
 import { Backdrop } from '@/components/stage/Backdrop';
 
 export const metadata: Metadata = {
@@ -21,6 +22,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
     <html lang="en" suppressHydrationWarning>
       <body>
         <Backdrop />
+        <ServerBanner />
         <Navbar />
         <main id="content">{children}</main>
       </body>

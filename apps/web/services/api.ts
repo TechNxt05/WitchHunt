@@ -8,7 +8,9 @@ import type {
   RoomView,
 } from '@witches/shared-types';
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:4000';
+export const API_URL = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:4000';
+/** Fired when a request gets no answer, so the banner can look into it. */
+export const SERVER_TROUBLE = 'witches:server-trouble';
 const TOKEN_KEY = 'witches_session_token';
 const PLAYER_KEY = 'witches_player_info';
 
@@ -57,6 +59,7 @@ async function apiFetch<T>(path: string, init: RequestInit = {}): Promise<T> {
     headers,
     credentials: 'include',
   }).catch(() => {
+    window.dispatchEvent(new Event(SERVER_TROUBLE));
     throw new Error('The game server cannot be reached. Check your connection and try again.');
   });
 

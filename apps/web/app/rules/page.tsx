@@ -15,6 +15,7 @@ export default function RulesPage() {
       <PageTitle lead="Most of you are villagers. A few are witches, and they know each other. The village wins when every witch is dead. The witches win when they are as many as everyone else.">
         How to play
       </PageTitle>
+      <p className="-mt-4 mb-9"><Link href="/demo" className="btn btn-ember">Learn by playing a practice round</Link></p>
       <div className="grid gap-x-12 gap-y-8 text-lg md:grid-cols-2">
         <section>
           <h2 className="font-display text-3xl">Each round</h2>

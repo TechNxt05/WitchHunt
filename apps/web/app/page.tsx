@@ -46,6 +46,7 @@ export default function HomePage() {
           <div className="mt-6 flex flex-wrap gap-3">
             <Link href="/play" className="btn btn-ember px-7 text-lg">Start a village</Link>
             <Link href="/join" className="btn btn-line px-7 text-lg">Join with a code</Link>
+            <Link href="/demo" className="btn btn-line px-7 text-lg">Practice first</Link>
           </div>
         </div>
       </section>
@@ -83,7 +84,7 @@ export default function HomePage() {
           </section>
 
           <section>
-            <h2 className="font-display text-4xl leading-tight sm:text-5xl">Ten secrets to keep</h2>
+            <h2 className="font-display text-4xl leading-tight sm:text-5xl">Fifteen secrets to keep</h2>
             <ul className="scroll-x -mx-5 mt-7 flex snap-x gap-4 px-5 pb-2 sm:-mx-10 sm:px-10">
               {(Object.keys(ROLES) as RoleId[]).map((id) => (
                 <li key={id} className="w-44 shrink-0 snap-start">

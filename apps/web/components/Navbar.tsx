@@ -13,7 +13,7 @@ const LINKS = [
 export function Navbar() {
   const pathname = usePathname();
   // A match uses the whole screen and has its own controls.
-  if (pathname.startsWith('/game/') || pathname.startsWith('/studio')) return null;
+  if (pathname.startsWith('/game/') || pathname.startsWith('/studio') || pathname === '/demo') return null;
   return (
     <header className="relative z-20 flex h-16 items-center justify-between gap-2 bg-soot-950/70 px-3 min-[380px]:px-4 sm:px-6">
       <a href="#content" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-3 focus:z-10 focus:bg-ember focus:px-3 focus:py-2 focus:text-[#1d0f06]">
