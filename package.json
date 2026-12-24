@@ -1,0 +1,35 @@
+{
+  "name": "witches-monorepo",
+  "version": "1.0.0",
+  "private": true,
+  "description": "WITCHES - Real-Time Multiplayer Social Deduction Game",
+  "scripts": {
+    "dev": "pnpm build:packages && pnpm --parallel --filter @witches/web --filter @witches/server dev",
+    "dev:web": "pnpm --filter @witches/web dev",
+    "dev:server": "pnpm --filter @witches/server dev",
+    "build:packages": "pnpm --filter \"./packages/*\" build",
+    "build": "pnpm build:packages && pnpm --filter @witches/server build && pnpm --filter @witches/web exec next build",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "lint": "pnpm -r lint",
+    "typecheck": "pnpm -r typecheck",
+    "db:generate": "prisma generate --schema=prisma/schema.prisma",
+    "db:migrate": "prisma migrate dev --schema=prisma/schema.prisma",
+    "db:deploy": "prisma migrate deploy --schema=prisma/schema.prisma",
+    "db:seed": "tsx prisma/seed.ts"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "prisma": "^6.4.1",
+    "tsx": "^4.19.3",
+    "typescript": "^5.7.3",
+    "vitest": "^3.0.7"
+  },
+  "engines": {
+    "node": ">=20.0.0",
+    "pnpm": ">=9.0.0"
+  },
+  "dependencies": {
+    "@prisma/client": "6.19.3"
+  }
+}
